@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Order } from "@/lib/types";
 import { formatPrice, isCodOrder, getDeliveryFee, getCodAdvance } from "@/lib/format";
@@ -673,6 +674,13 @@ export default function OrderCard({ order }: { order: Order }) {
               >
                 Send WhatsApp
               </a>
+
+              <Link
+                href={`/admin/labels?orderId=${order.id}`}
+                className="rounded-sm border border-line/80 px-4 py-2.5 font-mono text-[11px] uppercase tracking-widest2 text-cream transition-all duration-200 hover:border-cream hover:bg-slate/50"
+              >
+                🏷️ Print Label
+              </Link>
 
               <button
                 type="button"

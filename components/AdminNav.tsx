@@ -8,6 +8,7 @@ const tabs = [
   { href: "/admin", label: "Add product" },
   { href: "/admin/products", label: "Manage products" },
   { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/labels", label: "Address Labels" },
 ];
 
 export default function AdminNav() {

@@ -81,3 +81,71 @@ body {
   -ms-overflow-style: none;  /* IE and Edge */
   scrollbar-width: none;  /* Firefox */
 }
+
+/* ==========================================================================
+   PRINT STYLES (for Shipping Labels, Mobile Thermal Printers & Receipts)
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 4mm !important;
+    size: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Hide non-printable admin UI elements on both desktop and mobile print previews */
+  .no-print,
+  nav,
+  header,
+  footer,
+  aside,
+  button,
+  .admin-nav,
+  input,
+  textarea,
+  select,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  /* Make sure shipping labels print cleanly */
+  .shipping-label-card {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 2.5px solid #000000 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto 16px auto !important;
+  }
+
+  .print-page-break {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+}
+
