@@ -51,8 +51,8 @@ export default function AdminOrdersManager({ initialOrders, serverError }: Admin
   const [statusFilter, setStatusFilter] = useState<"all" | "to_ship" | "paid" | "upi_pending" | "cod" | "shipped">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "amount_desc" | "amount_asc" | "customer">("newest");
 
-  // Expanded order IDs
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  // Expanded order ID (accordion: only one open at a time)
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
   // Quick refresh live orders from API
   const refreshOrders = async () => {
@@ -76,26 +76,14 @@ export default function AdminOrdersManager({ initialOrders, serverError }: Admin
     }
   };
 
-  // Toggle single order expansion
+  // Toggle single order expansion (clicking any other order automatically closes the previous one)
   const toggleOrderExpand = (orderId: string) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(orderId)) {
-        next.delete(orderId);
-      } else {
-        next.add(orderId);
-      }
-      return next;
-    });
+    setExpandedOrderId((prev) => (prev === orderId ? null : orderId));
   };
 
-  // Expand all / Collapse all
-  const toggleAll = () => {
-    if (expandedIds.size === filteredOrders.length && filteredOrders.length > 0) {
-      setExpandedIds(new Set());
-    } else {
-      setExpandedIds(new Set(filteredOrders.map((o) => o.id)));
-    }
+  // Close open order
+  const closeAll = () => {
+    setExpandedOrderId(null);
   };
 
   // Update order in local state after actions
@@ -363,15 +351,15 @@ export default function AdminOrdersManager({ initialOrders, serverError }: Admin
               <option value="customer">Customer Name A-Z</option>
             </select>
 
-            <button
-              type="button"
-              onClick={toggleAll}
-              className="rounded-lg border border-line/60 px-3 py-2 font-body text-xs text-ash transition-all hover:border-cream/40 hover:text-cream whitespace-nowrap"
-            >
-              {expandedIds.size === filteredOrders.length && filteredOrders.length > 0
-                ? "Collapse All"
-                : "Expand All"}
-            </button>
+            {expandedOrderId && (
+              <button
+                type="button"
+                onClick={closeAll}
+                className="rounded-lg border border-line/60 px-3 py-2 font-body text-xs text-ash transition-all hover:border-cream/40 hover:text-cream whitespace-nowrap"
+              >
+                Close Details ✕
+              </button>
+            )}
           </div>
         </div>
 
@@ -424,9 +412,11 @@ export default function AdminOrdersManager({ initialOrders, serverError }: Admin
           <span>
             Showing <strong className="text-cream">{filteredOrders.length}</strong> of {orders.length} orders
           </span>
-          <span>
-            {expandedIds.size} expanded
-          </span>
+          {expandedOrderId && (
+            <span className="text-brass">
+              1 order open
+            </span>
+          )}
         </div>
 
         {filteredOrders.length === 0 ? (
@@ -456,7 +446,7 @@ export default function AdminOrdersManager({ initialOrders, serverError }: Admin
             <OrderListItem
               key={order.id}
               order={order}
-              isExpanded={expandedIds.has(order.id)}
+              isExpanded={expandedOrderId === order.id}
               onToggleExpand={() => toggleOrderExpand(order.id)}
               onOrderUpdated={handleOrderUpdated}
             />
