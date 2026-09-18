@@ -16,20 +16,31 @@ export type ShippingLabelData = {
   altMobileNumber?: string;
   senderName?: string;
   senderMobile?: string;
+  senderWhatsapp?: string;
   senderAddress?: string;
   itemsSummary?: string;
 };
 
 export const DEFAULT_SENDER = {
   name: "FROM : JIVA READYMADE",
-  mobile: "MOBILE NO : 9724741872",
+  calling: "CALLING NUM : 9724741872",
+  whatsapp: "WHATSAPP NUM : 73838 91053",
   address: "389230 / LUNAWADA / MAHISAGAR / GUJARAT",
+  mobile: "CALLING NUM : 9724741872",
 };
 
 /**
  * Converts an Order object from the store into a ShippingLabelData object.
  */
-export function orderToLabelData(order: Order, customSender?: typeof DEFAULT_SENDER): ShippingLabelData {
+export function orderToLabelData(
+  order: Order,
+  customSender?: {
+    name?: string;
+    mobile?: string;
+    whatsapp?: string;
+    address?: string;
+  }
+): ShippingLabelData {
   const isCod = isCodOrder(order);
   const totalQty = order.items.reduce((sum, i) => sum + i.quantity, 0);
   const codSubtotal = order.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -41,7 +52,7 @@ export function orderToLabelData(order: Order, customSender?: typeof DEFAULT_SEN
   if (isCod) {
     amountText = `₹ ${codBalanceDue || order.amount}`;
   } else {
-    amountText = `PAID (₹ ${order.amount})`;
+    amountText = "PREPAID";
   }
 
   const itemsText = order.items
@@ -60,7 +71,8 @@ export function orderToLabelData(order: Order, customSender?: typeof DEFAULT_SEN
     pincode: order.customer.pincode || "",
     mobileNumber: order.customer.phone || "",
     senderName: customSender?.name || DEFAULT_SENDER.name,
-    senderMobile: customSender?.mobile || DEFAULT_SENDER.mobile,
+    senderMobile: customSender?.mobile || DEFAULT_SENDER.calling,
+    senderWhatsapp: customSender?.whatsapp || DEFAULT_SENDER.whatsapp,
     senderAddress: customSender?.address || DEFAULT_SENDER.address,
     itemsSummary: itemsText,
   };
@@ -130,7 +142,7 @@ export default function ShippingLabel({
           </div>
           <div className="w-[56%] border-[2.5px] border-black min-h-[48px] sm:h-[56px] flex items-center justify-center px-2 py-1 bg-white text-center">
             <span className="text-[18px] sm:text-[23px] font-[900] text-black tracking-tight break-words">
-              {data.amount || (isCod ? "C.O.D." : "PAID")}
+              {isCod ? (data.amount || "C.O.D.") : "PREPAID"}
             </span>
           </div>
         </div>
@@ -199,22 +211,34 @@ export default function ShippingLabel({
         </div>
       </div>
 
-      {/* FOOTER: SENDER DETAILS */}
-      <div className="mt-6 sm:mt-8 pt-3 sm:pt-4 text-center border-t-2 border-black/20 w-full space-y-0.5 sm:space-y-1">
-        <p className="text-[13px] sm:text-[15px] font-[900] uppercase text-black tracking-wide leading-tight">
-          {data.senderName || DEFAULT_SENDER.name}
-        </p>
-        <p className="text-[12px] sm:text-[14px] font-[900] uppercase text-black tracking-wide leading-tight">
-          {data.senderMobile || DEFAULT_SENDER.mobile}
-        </p>
-        <p className="text-[11px] sm:text-[12.5px] font-[800] uppercase text-black tracking-normal leading-tight">
-          {data.senderAddress || DEFAULT_SENDER.address}
-        </p>
-        {data.orderNumber && (
-          <p className="pt-0.5 text-[9px] sm:text-[10px] font-mono text-gray-500">
-            Order #{data.orderNumber}
+      {/* FOOTER: SENDER DETAILS (LEFT) & LOGO (RIGHT) */}
+      <div className="mt-5 sm:mt-6 pt-3 sm:pt-3.5 border-t-2 border-black/20 w-full flex items-center justify-between gap-3">
+        <div className="text-left space-y-0.5 sm:space-y-1 flex-1 min-w-0">
+          <p className="text-[12px] sm:text-[14px] font-[900] uppercase text-black tracking-wide leading-tight">
+            {data.senderName || DEFAULT_SENDER.name}
           </p>
-        )}
+          <p className="text-[11px] sm:text-[13px] font-[900] uppercase text-black tracking-wide leading-tight">
+            {data.senderMobile || DEFAULT_SENDER.calling}
+          </p>
+          <p className="text-[11px] sm:text-[13px] font-[900] uppercase text-black tracking-wide leading-tight">
+            {data.senderWhatsapp || DEFAULT_SENDER.whatsapp}
+          </p>
+          <p className="text-[10px] sm:text-[11.5px] font-[800] uppercase text-black tracking-normal leading-tight">
+            {data.senderAddress || DEFAULT_SENDER.address}
+          </p>
+          {data.orderNumber && (
+            <p className="pt-0.5 text-[9px] sm:text-[10px] font-mono text-gray-500">
+              Order #{data.orderNumber}
+            </p>
+          )}
+        </div>
+        <div className="shrink-0 flex items-center justify-center">
+          <img
+            src="/logo.png"
+            alt="Jiva Readymade"
+            className="h-14 w-14 sm:h-16 sm:w-16 object-contain rounded-md border border-black/20 bg-white"
+          />
+        </div>
       </div>
     </div>
   );
@@ -230,7 +254,7 @@ export function generateShippingLabelCanvas(
   scale = 2
 ): void {
   const width = 420 * scale;
-  const height = 580 * scale;
+  const height = 600 * scale;
   canvas.width = width;
   canvas.height = height;
 
@@ -270,7 +294,7 @@ export function generateShippingLabelCanvas(
   ctx.strokeRect(col2X, y, col2W, box1H);
   ctx.font = `900 ${22 * scale}px sans-serif`;
   ctx.textAlign = "center";
-  ctx.fillText(data.amount || "PAID", col2X + col2W / 2, y + 36 * scale);
+  ctx.fillText(data.paymentType === "COD" ? (data.amount || "C.O.D.") : "PREPAID", col2X + col2W / 2, y + 36 * scale);
   ctx.textAlign = "left";
 
   // 2. TO , & Address
@@ -335,24 +359,59 @@ export function generateShippingLabelCanvas(
   ctx.textAlign = "left";
 
   // Divider
-  y += box4H + 24 * scale;
-  ctx.lineWidth = 1 * scale;
+  y += box4H + 18 * scale;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.strokeStyle = "#cccccc";
   ctx.beginPath();
   ctx.moveTo(24 * scale, y);
   ctx.lineTo(width - 24 * scale, y);
   ctx.stroke();
+  ctx.strokeStyle = "#000000";
 
-  // Footer: FROM SENDER
-  ctx.textAlign = "center";
-  y += 20 * scale;
-  ctx.font = `900 ${14 * scale}px sans-serif`;
-  ctx.fillText(data.senderName || DEFAULT_SENDER.name, width / 2, y);
-
+  // Footer: FROM SENDER (LEFT)
+  ctx.textAlign = "left";
   y += 18 * scale;
   ctx.font = `900 ${13 * scale}px sans-serif`;
-  ctx.fillText(data.senderMobile || DEFAULT_SENDER.mobile, width / 2, y);
+  ctx.fillText(data.senderName || DEFAULT_SENDER.name, padLeft, y);
 
   y += 16 * scale;
-  ctx.font = `800 ${11.5 * scale}px sans-serif`;
-  ctx.fillText(data.senderAddress || DEFAULT_SENDER.address, width / 2, y);
+  ctx.font = `900 ${11.5 * scale}px sans-serif`;
+  ctx.fillText(data.senderMobile || DEFAULT_SENDER.calling, padLeft, y);
+
+  y += 15 * scale;
+  ctx.font = `900 ${11.5 * scale}px sans-serif`;
+  ctx.fillText(data.senderWhatsapp || DEFAULT_SENDER.whatsapp, padLeft, y);
+
+  y += 15 * scale;
+  ctx.font = `800 ${10.5 * scale}px sans-serif`;
+  ctx.fillText(data.senderAddress || DEFAULT_SENDER.address, padLeft, y);
+
+  if (data.orderNumber) {
+    ctx.font = `600 ${9.5 * scale}px monospace`;
+    ctx.fillStyle = "#666666";
+    ctx.fillText(`Order #${data.orderNumber}`, padLeft, y + 14 * scale);
+    ctx.fillStyle = "#000000";
+  }
+
+  // Draw Logo on the Right side of Canvas
+  const logoSize = 60 * scale;
+  const logoX = width - padLeft - logoSize;
+  const logoY = y - 56 * scale;
+
+  try {
+    const img = document.querySelector(`img[src="/logo.png"]`) as HTMLImageElement | null;
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, logoX, logoY, logoSize, logoSize);
+    } else {
+      ctx.lineWidth = 1 * scale;
+      ctx.strokeRect(logoX, logoY, logoSize, logoSize);
+      ctx.textAlign = "center";
+      ctx.font = `900 ${13 * scale}px sans-serif`;
+      ctx.fillText("JIVA", logoX + logoSize / 2, logoY + 24 * scale);
+      ctx.font = `800 ${8.5 * scale}px sans-serif`;
+      ctx.fillText("READYMADE", logoX + logoSize / 2, logoY + 40 * scale);
+    }
+  } catch {
+    // fallback
+  }
 }

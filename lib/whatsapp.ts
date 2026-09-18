@@ -64,7 +64,8 @@ const TEMPLATES: Record<
     headline: (b, id) =>
       `Good news — your ${b} order #${id} has been handed to the courier and is on its way.`,
     total: (amount) => `Total paid: ${amount}`,
-    trackingLine: (num) => `Tracking number: ${num}`,
+    trackingLine: (num) =>
+      `Tracking number: ${num} (Track your order at https://www.indiapost.gov.in/)`,
     deliveringTo: (address) => `Delivering to: ${address}`,
     signoff: (b) => `Reply here if anything looks off. Thanks for shopping with ${b}.`,
   },
@@ -73,7 +74,8 @@ const TEMPLATES: Record<
     headline: (b, id) =>
       `खुशखबरी — आपका ${b} ऑर्डर #${id} कूरियर को सौंप दिया गया है और रास्ते में है।`,
     total: (amount) => `कुल भुगतान: ${amount}`,
-    trackingLine: (num) => `ट्रैकिंग नंबर: ${num}`,
+    trackingLine: (num) =>
+      `ट्रैकिंग नंबर: ${num} (अपना ऑर्डर यहाँ ट्रैक करें: https://www.indiapost.gov.in/)`,
     deliveringTo: (address) => `डिलीवरी यहाँ होगी: ${address}`,
     signoff: (b) => `कुछ भी गड़बड़ लगे तो यहीं जवाब दें। ${b} से खरीदारी के लिए धन्यवाद।`,
   },
@@ -82,7 +84,8 @@ const TEMPLATES: Record<
     headline: (b, id) =>
       `સારા સમાચાર — તમારો ${b} ઓર્ડર #${id} કુરિયરને સોંપી દેવાયો છે અને રસ્તામાં છે.`,
     total: (amount) => `કુલ ચુકવણી: ${amount}`,
-    trackingLine: (num) => `ટ્રેકિંગ નંબર: ${num}`,
+    trackingLine: (num) =>
+      `ટ્રેકિંગ નંબર: ${num} (તમારો ઓર્ડર અહીં ટ્રેક કરો: https://www.indiapost.gov.in/)`,
     deliveringTo: (address) => `ડિલિવરી અહીં થશે: ${address}`,
     signoff: (b) => `કંઈ પણ ખોટું લાગે તો અહીં જ જવાબ આપો. ${b} પરથી ખરીદી બદલ આભાર.`,
   },

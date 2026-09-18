@@ -49,7 +49,8 @@ function LabelsPageContent() {
 
   // Sender Details State
   const [senderName, setSenderName] = useState(DEFAULT_SENDER.name);
-  const [senderMobile, setSenderMobile] = useState(DEFAULT_SENDER.mobile);
+  const [senderMobile, setSenderMobile] = useState(DEFAULT_SENDER.calling);
+  const [senderWhatsapp, setSenderWhatsapp] = useState(DEFAULT_SENDER.whatsapp);
   const [senderAddress, setSenderAddress] = useState(DEFAULT_SENDER.address);
   const [showSenderSettings, setShowSenderSettings] = useState(false);
 
@@ -88,6 +89,7 @@ function LabelsPageContent() {
             const label = orderToLabelData(matched, {
               name: senderName,
               mobile: senderMobile,
+              whatsapp: senderWhatsapp,
               address: senderAddress,
             });
             setPrintQueue([label]);
@@ -159,6 +161,7 @@ function LabelsPageContent() {
       orderToLabelData(o, {
         name: senderName,
         mobile: senderMobile,
+        whatsapp: senderWhatsapp,
         address: senderAddress,
       })
     );
@@ -173,6 +176,7 @@ function LabelsPageContent() {
     const label = orderToLabelData(order, {
       name: senderName,
       mobile: senderMobile,
+      whatsapp: senderWhatsapp,
       address: senderAddress,
     });
     setPrintQueue((prev) => [...prev, label]);
@@ -184,6 +188,7 @@ function LabelsPageContent() {
     const label = orderToLabelData(order, {
       name: senderName,
       mobile: senderMobile,
+      whatsapp: senderWhatsapp,
       address: senderAddress,
     });
     setPrintQueue([label]);
@@ -200,13 +205,12 @@ function LabelsPageContent() {
       return;
     }
 
-    const formattedAmount = manualAmount.trim()
-      ? manualPaymentType === "COD"
-        ? `₹ ${manualAmount.replace(/[^0-9.]/g, "")}`
-        : `PAID (₹ ${manualAmount.replace(/[^0-9.]/g, "")})`
-      : manualPaymentType === "COD"
-        ? "CASH ON DELIVERY"
-        : "PAID";
+    const formattedAmount =
+      manualPaymentType === "COD"
+        ? manualAmount.trim()
+          ? `₹ ${manualAmount.replace(/[^0-9.]/g, "")}`
+          : "CASH ON DELIVERY"
+        : "PREPAID";
 
     const copies = Math.max(1, manualCopies);
     const newLabels: ShippingLabelData[] = [];
@@ -225,6 +229,7 @@ function LabelsPageContent() {
         altMobileNumber: manualAltPhone.trim() || undefined,
         senderName: senderName.trim(),
         senderMobile: senderMobile.trim(),
+        senderWhatsapp: senderWhatsapp.trim(),
         senderAddress: senderAddress.trim(),
         itemsSummary: manualItems.trim() || undefined,
       });
@@ -360,7 +365,8 @@ function LabelsPageContent() {
                 type="button"
                 onClick={() => {
                   setSenderName(DEFAULT_SENDER.name);
-                  setSenderMobile(DEFAULT_SENDER.mobile);
+                  setSenderMobile(DEFAULT_SENDER.calling);
+                  setSenderWhatsapp(DEFAULT_SENDER.whatsapp);
                   setSenderAddress(DEFAULT_SENDER.address);
                   showToast("Reset to default sender details");
                 }}
@@ -369,7 +375,7 @@ function LabelsPageContent() {
                 Reset Default
               </button>
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="block">
                 <span className="font-mono text-[10px] uppercase tracking-widest2 text-ash">
                   Shop Name Line
@@ -382,11 +388,21 @@ function LabelsPageContent() {
               </label>
               <label className="block">
                 <span className="font-mono text-[10px] uppercase tracking-widest2 text-ash">
-                  Mobile Number Line
+                  Calling Number Line
                 </span>
                 <input
                   value={senderMobile}
                   onChange={(e) => setSenderMobile(e.target.value)}
+                  className="input mt-1 text-xs"
+                />
+              </label>
+              <label className="block">
+                <span className="font-mono text-[10px] uppercase tracking-widest2 text-ash">
+                  WhatsApp Number Line
+                </span>
+                <input
+                  value={senderWhatsapp}
+                  onChange={(e) => setSenderWhatsapp(e.target.value)}
                   className="input mt-1 text-xs"
                 />
               </label>
@@ -634,7 +650,7 @@ function LabelsPageContent() {
             </div>
 
             {/* Payment Type & Amount */}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className={`grid gap-4 ${manualPaymentType === "COD" ? "sm:grid-cols-2" : "grid-cols-1"}`}>
               <label className="block">
                 <span className="font-mono text-[11px] uppercase tracking-widest2 text-ash">
                   Payment Mode
@@ -645,7 +661,7 @@ function LabelsPageContent() {
                     onClick={() => setManualPaymentType("COD")}
                     className={`flex-1 rounded-sm border py-2.5 font-mono text-xs uppercase tracking-widest2 transition-colors ${
                       manualPaymentType === "COD"
-                        ? "border-ember bg-ember text-cream"
+                        ? "border-ember bg-ember text-cream font-bold"
                         : "border-line bg-slate/40 text-ash hover:text-cream"
                     }`}
                   >
@@ -653,10 +669,13 @@ function LabelsPageContent() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setManualPaymentType("PREPAID")}
+                    onClick={() => {
+                      setManualPaymentType("PREPAID");
+                      setManualAmount("");
+                    }}
                     className={`flex-1 rounded-sm border py-2.5 font-mono text-xs uppercase tracking-widest2 transition-colors ${
                       manualPaymentType === "PREPAID"
-                        ? "border-brass bg-brass text-cream"
+                        ? "border-brass bg-brass text-cream font-bold"
                         : "border-line bg-slate/40 text-ash hover:text-cream"
                     }`}
                   >
@@ -665,18 +684,20 @@ function LabelsPageContent() {
                 </div>
               </label>
 
-              <label className="block">
-                <span className="font-mono text-[11px] uppercase tracking-widest2 text-ash">
-                  Amount ({manualPaymentType === "COD" ? "COD Due Amount" : "Paid Amount"})
-                </span>
-                <input
-                  type="text"
-                  placeholder="e.g. 499 or 1200"
-                  value={manualAmount}
-                  onChange={(e) => setManualAmount(e.target.value)}
-                  className="input mt-1.5"
-                />
-              </label>
+              {manualPaymentType === "COD" && (
+                <label className="block">
+                  <span className="font-mono text-[11px] uppercase tracking-widest2 text-ash">
+                    Amount to Collect (COD Cash)
+                  </span>
+                  <input
+                    type="text"
+                    placeholder="e.g. 499 or 1200"
+                    value={manualAmount}
+                    onChange={(e) => setManualAmount(e.target.value)}
+                    className="input mt-1.5"
+                  />
+                </label>
+              )}
             </div>
 
             {/* Recipient Full Name */}
@@ -1049,33 +1070,38 @@ function LabelsPageContent() {
             </div>
 
             <form onSubmit={saveLabelEdit} className="space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
+              <div className={`grid gap-3 ${editingLabel.paymentType === "COD" ? "grid-cols-2" : "grid-cols-1"}`}>
                 <label className="block">
                   <span className="font-mono text-[10px] uppercase text-ash">Payment Type</span>
                   <select
                     value={editingLabel.paymentType}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const newType = e.target.value as "COD" | "PREPAID";
                       setEditingLabel({
                         ...editingLabel,
-                        paymentType: e.target.value as "COD" | "PREPAID",
-                      })
-                    }
+                        paymentType: newType,
+                        amount: newType === "PREPAID" ? "PREPAID" : (editingLabel.amount === "PREPAID" ? "" : editingLabel.amount),
+                      });
+                    }}
                     className="input mt-1 text-xs"
                   >
                     <option value="COD">CASH ON DELIVERY</option>
                     <option value="PREPAID">PREPAID</option>
                   </select>
                 </label>
-                <label className="block">
-                  <span className="font-mono text-[10px] uppercase text-ash">Amount Box Text</span>
-                  <input
-                    value={editingLabel.amount || ""}
-                    onChange={(e) =>
-                      setEditingLabel({ ...editingLabel, amount: e.target.value })
-                    }
-                    className="input mt-1 text-xs"
-                  />
-                </label>
+                {editingLabel.paymentType === "COD" && (
+                  <label className="block">
+                    <span className="font-mono text-[10px] uppercase text-ash">Amount to Collect (COD Cash)</span>
+                    <input
+                      value={editingLabel.amount === "PREPAID" ? "" : (editingLabel.amount || "")}
+                      onChange={(e) =>
+                        setEditingLabel({ ...editingLabel, amount: e.target.value })
+                      }
+                      placeholder="e.g. ₹ 499"
+                      className="input mt-1 text-xs"
+                    />
+                  </label>
+                )}
               </div>
 
               <label className="block">
