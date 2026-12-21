@@ -25,7 +25,7 @@ export const DEFAULT_SENDER = {
   name: "FROM : JIVA READYMADE",
   calling: "CALLING NUM : 9724741872",
   whatsapp: "WHATSAPP NUM : 73838 91053",
-  address: "389230 / LUNAWADA / MAHISAGAR / GUJARAT",
+  address: "DR. POLAN SCHOOL, NAJAMPURA\n389230 / LUNAWADA / MAHISAGAR / GUJARAT",
   mobile: "CALLING NUM : 9724741872",
 };
 
@@ -223,7 +223,7 @@ export default function ShippingLabel({
           <p className="text-[11px] sm:text-[13px] font-[900] uppercase text-black tracking-wide leading-tight">
             {data.senderWhatsapp || DEFAULT_SENDER.whatsapp}
           </p>
-          <p className="text-[10px] sm:text-[11.5px] font-[800] uppercase text-black tracking-normal leading-tight">
+          <p className="text-[10px] sm:text-[11.5px] font-[800] uppercase text-black tracking-normal leading-tight whitespace-pre-line">
             {data.senderAddress || DEFAULT_SENDER.address}
           </p>
           {data.orderNumber && (
@@ -384,7 +384,10 @@ export function generateShippingLabelCanvas(
 
   y += 15 * scale;
   ctx.font = `800 ${10.5 * scale}px sans-serif`;
-  ctx.fillText(data.senderAddress || DEFAULT_SENDER.address, padLeft, y);
+  (data.senderAddress || DEFAULT_SENDER.address).split("\n").forEach((line, i) => {
+    if (i > 0) y += 13 * scale;
+    ctx.fillText(line, padLeft, y);
+  });
 
   if (data.orderNumber) {
     ctx.font = `600 ${9.5 * scale}px monospace`;

@@ -38,7 +38,7 @@ export const siteConfig = {
   // Fill in your actual contact details below:
   businessEmail: "Jivareadymade@gmail.com",
   businessPhone: "+91 9724741872",
-  businessAddress: "Jiva Readymade, Nana Sutharwada, Dr. Polan School Road, Lunawada, Mahisagar, Gujarat – 389230",
+  businessAddress: "Jiva Readymade, Dr. Polan School, Najampura, Lunawada, Mahisagar, Gujarat – 389230",
   workingHours: "Mon – Sat, 10 AM – 7 PM IST",
 
   // Footer quick-links (shown in addition to the main nav).
